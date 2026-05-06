@@ -26,9 +26,9 @@ const Layout = () => {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <header style={{ 
-        padding: '1rem 0',
+        padding: 'clamp(0.5rem, 2vw, 1rem) 0',
         background: 'var(--header-bg)',
-        backdropFilter: 'blur(12px)',
+        backdropFilter: 'blur(16px)',
         borderBottom: '1px solid var(--glass-border)',
         position: 'sticky',
         top: 0,
@@ -37,36 +37,53 @@ const Layout = () => {
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-primary)' }}>
             <div style={{ 
-              background: 'white',
-              padding: '2px',
-              borderRadius: '8px',
+              background: 'var(--card-bg)',
+              padding: '4px',
+              borderRadius: '10px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              overflow: 'hidden',
-              width: '40px',
-              height: '40px'
+              width: '36px',
+              height: '36px',
+              border: '1px solid var(--card-border)'
             }}>
               <img src="/logo.png" alt="Mahi Tools Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
             </div>
-            <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.5px' }}>Mahi Tools</h1>
+            <h1 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, letterSpacing: '-0.5px', whiteSpace: 'nowrap' }}>Mahi Tools</h1>
           </Link>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <button 
               onClick={toggleTheme}
               className="btn btn-secondary"
-              style={{ padding: '0.5rem', borderRadius: '50%', width: '40px', height: '40px' }}
+              style={{ padding: 0, borderRadius: '50%', width: '36px', height: '36px', flexShrink: 0 }}
               title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             >
-              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
 
             {!isHome && (
-              <Link to="/" className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}>
-                <ArrowLeft size={16} />
-                Back to Home
+              <Link to="/" className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <ArrowLeft size={18} />
+                Back
               </Link>
+            )}
+
+            {isHome && (
+              <a 
+                href="#coming-soon" 
+                className="btn btn-secondary" 
+                style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '0.5rem',
+                  background: 'var(--card-bg)',
+                  border: '1px solid var(--card-border)',
+                  padding: '0.5rem 1rem'
+                }}
+              >
+                Upcoming
+              </a>
             )}
           </div>
         </div>
@@ -80,13 +97,13 @@ const Layout = () => {
       </main>
 
       <footer style={{ 
-        padding: '2rem 0',
+        padding: '2rem 1rem',
         borderTop: '1px solid var(--glass-border)',
         textAlign: 'center',
         marginTop: 'auto',
-        background: 'rgba(15, 23, 42, 0.5)'
+        background: 'var(--header-bg)'
       }}>
-        <p style={{ margin: 0, fontSize: '0.875rem' }}>© 2026 Mahi Tools. All tools run locally in your browser for maximum privacy.</p>
+        <p style={{ margin: 0, fontSize: 'clamp(0.75rem, 3vw, 0.875rem)', opacity: 0.8 }}>© 2026 Mahi Tools. All tools run locally in your browser for maximum privacy.</p>
       </footer>
     </div>
   );

@@ -1,18 +1,18 @@
 import React, { useState, useRef } from 'react';
 import imageCompression from 'browser-image-compression';
 import { saveAs } from 'file-saver';
-import { Upload, Download, RefreshCw, Image as ImageIcon } from 'lucide-react';
+import { Upload, Download, RefreshCw, Image as ImageIcon, AlertCircle } from 'lucide-react';
 
 const ImageCompressor = () => {
   const [originalFile, setOriginalFile] = useState(null);
   const [compressedFile, setCompressedFile] = useState(null);
   const [isCompressing, setIsCompressing] = useState(false);
-  const [quality, setQuality] = useState(0.5);
-  const [isPremium, setIsPremium] = useState(false);
-  const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [quality, setQuality] = useState(0.7);
+  const [error, setError] = useState(null);
   const fileInputRef = useRef(null);
 
   const handleFileChange = async (e) => {
+    setError(null);
     const file = e.target.files[0];
     if (file && file.type.startsWith('image/')) {
       setOriginalFile(file);
@@ -23,12 +23,8 @@ const ImageCompressor = () => {
   const handleCompress = async () => {
     if (!originalFile) return;
     
-    if (quality > 0.5 && !isPremium) {
-      setShowPremiumModal(true);
-      return;
-    }
-
     setIsCompressing(true);
+    setError(null);
     try {
       const options = {
         maxSizeMB: 1,
@@ -41,7 +37,7 @@ const ImageCompressor = () => {
       setCompressedFile(compressed);
     } catch (error) {
       console.error('Error compressing image:', error);
-      alert('Error compressing image. Please try another one.');
+      setError('Error compressing image. Please try another one.');
     } finally {
       setIsCompressing(false);
     }
@@ -61,50 +57,43 @@ const ImageCompressor = () => {
   };
 
   return (
-    <div className="tool-container glass-panel">
-      {showPremiumModal && (
-        <div style={{
-          position: 'fixed',
-          top: 0, left: 0, right: 0, bottom: 0,
-          background: 'rgba(0,0,0,0.8)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          zIndex: 1000,
-          backdropFilter: 'blur(8px)'
-        }}>
-          <div className="glass-panel" style={{ padding: '3rem', maxWidth: '400px', textAlign: 'center' }}>
-            <h2 style={{ fontSize: '2rem', marginBottom: '1rem' }}>✨ Go Premium</h2>
-            <p style={{ marginBottom: '2rem' }}>High-quality compression (above 50%) is a premium feature. Unlock all tools and maximum quality for just $5/month.</p>
-            <div style={{ display: 'flex', gap: '1rem', flexDirection: 'column' }}>
-              <button className="btn btn-primary" onClick={() => { setIsPremium(true); setShowPremiumModal(false); }}>
-                Upgrade Now
-              </button>
-              <button className="btn btn-secondary" onClick={() => setShowPremiumModal(false)}>
-                Maybe Later
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
+    <div className="tool-container glass-panel" style={{ background: '#0f172a', border: '1px solid #3b82f6' }}>
       <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
           <div style={{ background: 'rgba(59, 130, 246, 0.2)', padding: '1rem', borderRadius: '50%' }}>
             <ImageIcon size={32} color="#3b82f6" />
           </div>
         </div>
-        <h2 style={{ fontSize: '2rem' }}>Image Compressor</h2>
-        <p>Reduce image size without losing quality. Your images never leave your browser.</p>
-        {!isPremium && <span style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.1)', padding: '0.25rem 0.5rem', borderRadius: '4px' }}>Free Version</span>}
+        <h2 style={{ fontSize: '2rem', color: '#ffffff' }}>Image Compressor</h2>
+        <p style={{ color: '#94a3b8' }}>Reduce image size without losing quality. Works instantly in your browser.</p>
       </div>
+
+      {error && (
+        <div style={{ 
+          background: 'rgba(239, 68, 68, 0.1)', 
+          border: '1px solid #ef4444', 
+          color: '#ef4444', 
+          padding: '1rem', 
+          borderRadius: '8px', 
+          marginBottom: '1.5rem',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '0.5rem'
+        }}>
+          <AlertCircle size={20} />
+          {error}
+        </div>
+      )}
 
       {!originalFile ? (
         <div 
           className="dropzone"
           onClick={() => fileInputRef.current.click()}
+          style={{ borderColor: '#3b82f6' }}
         >
-          <Upload className="dropzone-icon" />
-          <h3 style={{ marginBottom: '0.5rem' }}>Click to Upload Image</h3>
-          <p style={{ margin: 0 }}>Supports JPG, PNG, WebP</p>
+          <Upload className="dropzone-icon" color="#3b82f6" />
+          <h3 style={{ marginBottom: '0.5rem', color: '#ffffff' }}>Click to Upload Image</h3>
+          <p style={{ margin: 0, color: '#94a3b8' }}>Supports JPG, PNG, WebP</p>
           <input 
             type="file" 
             ref={fileInputRef} 
@@ -116,14 +105,20 @@ const ImageCompressor = () => {
       ) : (
         <div className="animate-fade-in">
           <div style={{ display: 'flex', gap: '2rem', marginBottom: '2rem', flexWrap: 'wrap' }}>
-            <div className="glass-panel" style={{ flex: 1, padding: '1.5rem', background: 'rgba(255,255,255,0.05)' }}>
-              <h4 style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <div className="glass-panel" style={{ flex: 1, padding: '1.5rem', background: '#1e293b', border: '1px solid rgba(255,255,255,0.1)' }}>
+              <h4 style={{ display: 'flex', justifyContent: 'space-between', color: '#ffffff' }}>
                 Original
-                <span style={{ color: 'var(--text-secondary)', fontWeight: 400 }}>{formatSize(originalFile.size)}</span>
+                <span style={{ color: '#94a3b8', fontWeight: 400 }}>{formatSize(originalFile.size)}</span>
               </h4>
+              <div style={{ 
+                height: '150px', 
+                background: `url(${URL.createObjectURL(originalFile)}) center/contain no-repeat`,
+                marginTop: '1rem',
+                borderRadius: '8px'
+              }} />
             </div>
             {compressedFile && (
-              <div className="glass-panel" style={{ flex: 1, padding: '1.5rem', background: 'rgba(16, 185, 129, 0.1)', borderColor: 'rgba(16, 185, 129, 0.3)' }}>
+              <div className="glass-panel" style={{ flex: 1, padding: '1.5rem', background: 'rgba(16, 185, 129, 0.1)', borderColor: '#10b981' }}>
                 <h4 style={{ display: 'flex', justifyContent: 'space-between', color: '#10b981' }}>
                   Compressed
                   <span style={{ fontWeight: 400 }}>{formatSize(compressedFile.size)}</span>
@@ -131,20 +126,21 @@ const ImageCompressor = () => {
                 <div style={{ marginTop: '0.5rem', fontSize: '0.875rem', color: '#10b981' }}>
                   Saved {((originalFile.size - compressedFile.size) / originalFile.size * 100).toFixed(1)}%
                 </div>
+                <div style={{ 
+                  height: '150px', 
+                  background: `url(${URL.createObjectURL(compressedFile)}) center/contain no-repeat`,
+                  marginTop: '1rem',
+                  borderRadius: '8px'
+                }} />
               </div>
             )}
           </div>
 
           <div style={{ marginBottom: '2rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-              <label>
+              <label style={{ color: '#ffffff' }}>
                 Compression Quality: {Math.round(quality * 100)}%
               </label>
-              {quality > 0.5 && !isPremium && (
-                <span style={{ color: '#f59e0b', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                  <ImageIcon size={12} /> Premium Only
-                </span>
-              )}
             </div>
             <input 
               type="range" 
@@ -153,16 +149,12 @@ const ImageCompressor = () => {
               step="0.1" 
               value={quality}
               onChange={(e) => setQuality(parseFloat(e.target.value))}
-              style={{ 
-                width: '100%', 
-                cursor: 'pointer',
-                accentColor: quality > 0.5 && !isPremium ? '#94a3b8' : 'var(--accent-color)'
-              }}
+              style={{ width: '100%', cursor: 'pointer' }}
             />
           </div>
 
           <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-            <button className="btn btn-secondary" onClick={() => { setOriginalFile(null); setCompressedFile(null); }}>
+            <button className="btn btn-secondary" onClick={() => { setOriginalFile(null); setCompressedFile(null); }} style={{ background: 'rgba(255,255,255,0.05)', color: '#ffffff' }}>
               Cancel
             </button>
             {!compressedFile ? (
@@ -170,15 +162,13 @@ const ImageCompressor = () => {
                 className="btn btn-primary" 
                 onClick={handleCompress} 
                 disabled={isCompressing}
-                style={{
-                  background: quality > 0.5 && !isPremium ? 'linear-gradient(to right, #94a3b8, #64748b)' : 'var(--accent-color)'
-                }}
+                style={{ background: '#3b82f6', border: 'none' }}
               >
                 {isCompressing ? <RefreshCw className="animate-spin" size={20} /> : <ImageIcon size={20} />}
-                {quality > 0.5 && !isPremium ? 'Unlock Premium' : (isCompressing ? 'Compressing...' : 'Compress Image')}
+                {isCompressing ? 'Compressing...' : 'Compress Image'}
               </button>
             ) : (
-              <button className="btn btn-primary" onClick={handleDownload} style={{ background: '#10b981' }}>
+              <button className="btn btn-primary" onClick={handleDownload} style={{ background: '#10b981', border: 'none' }}>
                 <Download size={20} />
                 Download Compressed
               </button>
